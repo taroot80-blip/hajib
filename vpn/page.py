@@ -9,7 +9,7 @@ API = CFG["apiUrl"]
 # الخادم لا يصل إلى عنوانه العام من داخله، فنسأل Outline محليًا
 LOCAL = re.sub(r"^https://[^/]+", "https://127.0.0.1:8443", API)
 CTX = ssl._create_unverified_context()
-PREFIX = "&prefix=%16%03%01%00%C2%A8%01%01"
+PREFIX = ""  # تطبيق Outline الحالي رفض بادئة التمويه، فأُلغيت
 
 def get(path):
     return json.load(urllib.request.urlopen(LOCAL + path, context=CTX, timeout=10))
