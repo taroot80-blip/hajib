@@ -32,40 +32,16 @@ for n in الأهل١ الأهل٢; do
   rename "$id" "$n"
 done
 
-# تمويه بادئة TLS يصعّب كشف الاتصال في البلدان التي تحجب
-PREFIX='&prefix=%16%03%01%00%C2%A8%01%01'
-mkdir -p /opt/page/$TOKEN
-echo '<!doctype html><title>.</title>' > /opt/page/index.html  # يمنع عرض المجلدات
-curl -sk "$API/access-keys" | python3 -c '
-import json,sys
-for k in json.load(sys.stdin)["accessKeys"]:
-    print(k["name"]+"\t"+k["accessUrl"])' > /opt/keys.tsv
-
-{
-cat <<H
-<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>مفاتيح حاجب VPN</title><style>body{font-family:system-ui;background:#f6f7f5;color:#1d2622;margin:0;padding:18px}
-h1{background:linear-gradient(135deg,#173a2b,#24553f);color:#fff;margin:-18px -18px 18px;padding:22px 18px;font-size:22px}
-.c{background:#fff;border:1px solid #e3e8e5;border-radius:18px;padding:16px;margin-bottom:14px;text-align:center}
-a.b{display:block;background:#c8963e;color:#fff;text-decoration:none;border-radius:99px;padding:13px;font-weight:700;margin:10px 0}
-code{display:block;direction:ltr;word-break:break-all;font-size:11px;background:#e9f1ec;padding:8px;border-radius:10px;user-select:all}
-svg{width:200px;height:200px}</style><h1>مفاتيح حاجب VPN</h1>
-<p>ثبّت تطبيق <b>Outline</b> من المتجر، ثم اضغط زر المفتاح، أو امسح الرمز من جهاز آخر.</p>
-H
-while IFS=$'\t' read -r name url; do
-  full="${url}${PREFIX}"
-  echo "<div class=c><h2>$name</h2>$(qrencode -t SVG -o - "$full" | sed 1d)<a class=b href=\"$full\">افتح في Outline</a><code>$full</code></div>"
-done < /opt/keys.tsv
-echo "<p style='font-size:13px;color:#66736c'>لا تشارك هذه الصفحة. كل مفتاح لشخص واحد.</p></html>"
-} > /opt/page/$TOKEN/index.html
-
+# صفحة سرية حيّة: المفاتيح + استهلاك كل مفتاح + سطر Outline Manager
+curl -fsSL https://raw.githubusercontent.com/taroot80-blip/hajib/main/vpn/page.py -o /opt/hajib-page.py
 cat > /etc/systemd/system/hajib-page.service <<S
 [Unit]
 Description=Hajib VPN keys page
-After=network.target
+After=network.target docker.service
 [Service]
-ExecStart=/usr/bin/python3 -m http.server 80 --directory /opt/page
+ExecStart=/usr/bin/python3 /opt/hajib-page.py $TOKEN
 Restart=always
+RestartSec=5
 [Install]
 WantedBy=multi-user.target
 S
