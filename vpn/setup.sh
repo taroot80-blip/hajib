@@ -23,7 +23,7 @@ command -v docker >/dev/null || curl -fsSL https://get.docker.com | sh
 curl -fsSL https://raw.githubusercontent.com/Jigsaw-Code/outline-apps/master/server_manager/install_scripts/install_server.sh -o /tmp/outline.sh
 bash /tmp/outline.sh --api-port 8443 --keys-port 443 < /dev/null
 
-API=$(grep '^apiUrl:' /opt/outline/access.txt | cut -d: -f2-)
+API=$(grep '^apiUrl:' /opt/outline/access.txt | cut -d: -f2- | sed -E 's#^https://[^/]+#https://127.0.0.1:8443#')
 # مفتاحان آخران (للأهل)، وتسمية الأول
 rename(){ curl -sk -X PUT -H 'Content-Type: application/json' -d "{\"name\":\"$2\"}" "$API/access-keys/$1/name" >/dev/null; }
 rename 0 محمد
@@ -45,5 +45,17 @@ RestartSec=5
 [Install]
 WantedBy=multi-user.target
 S
-systemctl daemon-reload && systemctl enable --now hajib-page
+cat > /etc/systemd/system/hajib-update.service <<S
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c 'curl -fsSL https://raw.githubusercontent.com/taroot80-blip/hajib/main/vpn/page.py -o /tmp/p.py && python3 -m py_compile /tmp/p.py && ! cmp -s /tmp/p.py /opt/hajib-page.py && mv /tmp/p.py /opt/hajib-page.py && systemctl restart hajib-page || true'
+S
+cat > /etc/systemd/system/hajib-update.timer <<S
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=30min
+[Install]
+WantedBy=timers.target
+S
+systemctl daemon-reload && systemctl enable --now hajib-page hajib-update.timer
 echo DONE

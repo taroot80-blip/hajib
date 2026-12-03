@@ -1,19 +1,24 @@
 #!/usr/bin/env python3
 """صفحة حاجب VPN السرية: مفاتيح الدخول، واستهلاك كل مفتاح، وسطر Outline Manager."""
-import html, json, ssl, subprocess, sys, urllib.request
+import html, json, re, ssl, subprocess, sys, urllib.request
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 TOKEN = sys.argv[1]
 CFG = dict(l.strip().split(":", 1) for l in open("/opt/outline/access.txt") if ":" in l)
 API = CFG["apiUrl"]
+# الخادم لا يصل إلى عنوانه العام من داخله، فنسأل Outline محليًا
+LOCAL = re.sub(r"^https://[^/]+", "https://127.0.0.1:8443", API)
 CTX = ssl._create_unverified_context()
 PREFIX = "&prefix=%16%03%01%00%C2%A8%01%01"
 
 def get(path):
-    return json.load(urllib.request.urlopen(API + path, context=CTX, timeout=10))
+    return json.load(urllib.request.urlopen(LOCAL + path, context=CTX, timeout=10))
 
 def qr(text):
-    svg = subprocess.run(["qrencode", "-t", "SVG", "-o", "-", text], capture_output=True, text=True).stdout
+    try:
+        svg = subprocess.run(["qrencode", "-t", "SVG", "-o", "-", text], capture_output=True, text=True).stdout
+    except Exception:
+        return ""
     return svg.split("\n", 1)[1] if "\n" in svg else ""
 
 def gb(b):
@@ -58,7 +63,7 @@ class H(BaseHTTPRequestHandler):
         try:
             body = page().encode(); code = 200
         except Exception as e:
-            body = f"خطأ مؤقت: {e}".encode(); code = 503
+            body = f"خطأ مؤقت: {type(e).__name__} {e}".encode(); code = 503
         self.send_response(code)
         self.send_header("Content-Type", "text/html; charset=utf-8")
         self.send_header("Cache-Control", "no-store")
