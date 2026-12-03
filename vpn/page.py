@@ -30,7 +30,14 @@ h1{background:linear-gradient(135deg,#173a2b,#24553f);color:#fff;margin:-18px -1
 .u{display:inline-block;background:#e9f1ec;color:#24553f;border-radius:99px;padding:4px 14px;font-weight:700}
 a.b{display:block;background:#c8963e;color:#fff;text-decoration:none;border-radius:99px;padding:13px;font-weight:700;margin:10px 0}
 code{display:block;direction:ltr;word-break:break-all;font-size:11px;background:#e9f1ec;padding:8px;border-radius:10px;user-select:all;text-align:left}
-svg{width:190px;height:190px}"""
+svg{width:190px;height:190px}
+.k{display:block;width:100%;background:#e9f1ec;color:#24553f;border:0;border-radius:99px;padding:13px;font:700 16px system-ui;margin-bottom:10px}
+.k.ok{background:#24553f;color:#fff}
+textarea{width:100%;direction:ltr;font:11px monospace;background:#e9f1ec;border:0;border-radius:10px;padding:8px;height:70px;resize:none;box-sizing:border-box}"""
+JS = """<script>function cp(b){var t=b.nextElementSibling;t.focus();t.select();t.setSelectionRange(0,99999);
+var ok=false;try{ok=document.execCommand('copy')}catch(e){}
+if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t.value).catch(function(){});ok=true}
+b.textContent=ok?'تم النسخ ✓ — افتح Outline الآن':'ظلّلتُ المفتاح — اضغط عليه مطولًا ثم نسخ';b.classList.add('ok')}</script>"""
 
 def page():
     keys = get("/access-keys")["accessKeys"]
@@ -47,13 +54,15 @@ def page():
         b = used.get(k["id"], 0); total += b
         out.append(f'<div class=c><h2>{html.escape(k["name"] or "مفتاح " + k["id"])}</h2>'
                    f'<span class=u>الاستهلاك: {gb(b)}</span>{qr(url)}'
-                   f'<a class=b href="{html.escape(url)}">افتح في Outline</a><code>{html.escape(url)}</code></div>')
+                   f'<a class=b href="{html.escape(url)}">افتح في Outline</a>'
+                   f'<button class=k onclick="cp(this)">نسخ المفتاح</button>'
+                   f'<textarea readonly>{html.escape(url)}</textarea></div>')
     mgr = json.dumps({"apiUrl": API, "certSha256": CFG.get("certSha256", "")})
     out.append(f'<div class=c><h2>المجموع: {gb(total)}</h2><p>من 10 تيرابايت مجانية شهريًا</p></div>'
                '<div class=c><h3>إدارة الخادم من Outline Manager</h3>'
                '<p>على الماك: Outline Manager ← Add server ← الصق السطر:</p>'
                f'<code>{html.escape(mgr)}</code></div>'
-               "<p style='font-size:13px;color:#66736c'>لا تشارك هذه الصفحة. كل مفتاح لشخص واحد.</p></html>")
+               "<p style='font-size:13px;color:#66736c'>لا تشارك هذه الصفحة. كل مفتاح لشخص واحد.</p>" + JS + "</html>")
     return "".join(out)
 
 class H(BaseHTTPRequestHandler):
