@@ -23,30 +23,54 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.14.3' }
       - run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" > /dev/null
-      - name: Build
-        working-directory: android
+      - name: مفتاح الرفع من الأسرار (لا يُحفظ في المستودع)
         env:
           KS_B64: ${{ secrets.KS_B64 }}
           KS_PASSWORD: ${{ secrets.KS_PASSWORD }}
-          KS_ALIAS: hajib-upload
-          KS_FILE: hajib-upload.jks
+        run: |
+          if [ -n "$KS_B64" ] && [ -n "$KS_PASSWORD" ]; then
+            KS="$RUNNER_TEMP/hajib-upload.jks"
+            printf '%s' "$KS_B64" | tr -d '[:space:]' | base64 -d > "$KS" || { echo "::error::KS_B64 ليس نص المفتاح المحوَّل كاملًا"; exit 1; }
+            ALIAS=$(keytool -list -keystore "$KS" -storepass "$KS_PASSWORD" 2>/dev/null | grep -iE 'PrivateKeyEntry' | head -1 | cut -d, -f1)
+            if [ -z "$ALIAS" ]; then
+              # مفتاح صُنع بـopenssl على الماك قد يكون بتغليف قديم؛ يُعاد تغليفه بصيغة يقرؤها Java
+              PEM="$RUNNER_TEMP/k.pem"
+              if openssl pkcs12 -in "$KS" -nodes -passin env:KS_PASSWORD -legacy -out "$PEM" 2>/dev/null || openssl pkcs12 -in "$KS" -nodes -passin env:KS_PASSWORD -out "$PEM" 2>/dev/null; then
+                openssl pkcs12 -export -in "$PEM" -name hajib-upload -out "$KS" -passout env:KS_PASSWORD
+                shred -u "$PEM" 2>/dev/null || rm -f "$PEM"
+                ALIAS=$(keytool -list -keystore "$KS" -storepass "$KS_PASSWORD" 2>/dev/null | grep -iE 'PrivateKeyEntry' | head -1 | cut -d, -f1)
+              fi
+            fi
+            if [ -z "$ALIAS" ]; then echo "::error::كلمة السر في KS_PASSWORD لا تفتح المفتاح في KS_B64"; exit 1; fi
+            { echo "KS_FILE=$KS"; echo "KS_ALIAS=$ALIAS"; echo "SIGNED=1"; } >> "$GITHUB_ENV"
+            keytool -list -v -keystore "$KS" -storepass "$KS_PASSWORD" -alias "$ALIAS" | grep -E 'SHA1:|SHA256:' | head -2
+          else
+            echo "::warning::لم يُضف مفتاح الرفع بعد (KS_B64 وKS_PASSWORD)؛ تُبنى نسخة التثبيت المباشر فقط."
+          fi
+      - name: Build (R8)
+        working-directory: android
+        env:
+          KS_PASSWORD: ${{ secrets.KS_PASSWORD }}
         run: |
           mkdir -p ../out
-          if [ -n "$KS_B64" ] && [ -n "$KS_PASSWORD" ]; then
-            echo "$KS_B64" | tr -d ' \r\n' | base64 -d > hajib-upload.jks
+          if [ "$SIGNED" = "1" ]; then
             gradle :app:assembleRelease :app:bundleRelease --no-daemon
             cp app/build/outputs/bundle/release/app-release.aab ../out/hajib.aab
             echo "KIND=موقّع بمفتاح الرفع (صالح لـ Google Play)" >> "$GITHUB_ENV"
           else
-            unset KS_PASSWORD KS_B64
+            unset KS_PASSWORD
             gradle :app:assembleRelease --no-daemon
             echo "KIND=نسخة للتثبيت المباشر على الهاتف" >> "$GITHUB_ENV"
           fi
           cp app/build/outputs/apk/release/app-release.apk ../out/hajib.apk
+          cp app/build/outputs/mapping/release/mapping.txt ../out/hajib-mapping.txt
+          unzip -p ../out/hajib.apk classes.dex | strings | grep -q 'InAppUpdates' && echo "::warning::اسم الصنف ظاهر" || echo "أسماء الأصناف مشوشة"
           ls -la ../out
       - uses: actions/upload-artifact@v4
-        with: { name: hajib-apk, path: out/ }
+        continue-on-error: true
+        with: { name: hajib-apk, path: out/, retention-days: 3 }
       - name: Publish latest APK
+        if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

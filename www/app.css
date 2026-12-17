@@ -1,0 +1,153 @@
+/* حاجب — واجهة «تسويق». حركات مستوحاة من UI Moments (guanmo-ai, MIT). */
+@font-face{font-family:Tajawal;font-weight:400;src:url(f/tajawal-400.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
+@font-face{font-family:Tajawal;font-weight:700;src:url(f/tajawal-700.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
+@font-face{font-family:Tajawal;font-weight:800;src:url(f/tajawal-800.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
+@font-face{font-family:Tajawal;font-weight:400;src:url(f/tajawal-latin-400.woff2) format("woff2");unicode-range:U+0000-00FF}
+@font-face{font-family:Tajawal;font-weight:700 800;src:url(f/tajawal-latin-700.woff2) format("woff2");unicode-range:U+0000-00FF}
+
+:root{
+  --g1:#173a2b;--g2:#24553f;--bg:#f6f7f5;--line:#e3e8e5;
+  --gold:#c8963e;--mint:#e9f1ec;--mint2:#dcebe2;
+  --ink:#1d2622;--sub:#66736c;
+  --spring:cubic-bezier(.3,1.45,.5,1);--ease:cubic-bezier(.16,1,.3,1);
+  --press:cubic-bezier(.2,.8,.2,1);--ret:cubic-bezier(.2,.9,.34,1.16);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);
+  font:400 16px/1.6 Tajawal,system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+h1,h2,h3,p{margin:0}
+h3{font-size:17px;font-weight:700}
+.num{font-variant-numeric:tabular-nums}
+.sub{color:var(--sub);font-size:14px}
+.tiny{font-size:13px;margin-top:2px}
+.grow{flex:1;min-width:0}
+svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+button:active{transform:scale(.96);transition:transform 45ms var(--press)}
+button{transition:transform .13s var(--ret)}
+
+.view{display:none;padding-bottom:96px}
+.view.on{display:block;animation:viewIn .34s var(--ease)}
+@keyframes viewIn{from{opacity:0;transform:translateY(12px)}}
+
+/* الرأس */
+.head{background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;padding:20px 20px 70px;
+  border-radius:0 0 26px 26px;position:relative;overflow:hidden}
+.head::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(100deg,transparent 40%,rgba(255,255,255,.1) 50%,transparent 60%);
+  transform:translateX(120%);animation:sweep 5.5s var(--ease) infinite}
+@keyframes sweep{0%,55%{transform:translateX(120%)}100%{transform:translateX(-120%)}}
+.head.slim{padding-bottom:18px;margin-bottom:14px}
+.headRow{display:flex;align-items:center;gap:10px;position:relative;z-index:1}
+.head h1{font-size:25px;font-weight:800;flex:1}
+.head p{color:#cfe2d7;font-size:15px;margin-top:4px;position:relative;z-index:1}
+.pill{background:rgba(255,255,255,.14);border-radius:99px;padding:3px 12px;font-size:13px;font-weight:700;
+  transition:background .3s,color .3s}
+.pill.on{background:var(--gold);color:#fff;animation:pop .45s var(--spring)}
+@keyframes pop{0%{transform:scale(.7)}100%{transform:scale(1)}}
+
+/* البطاقات */
+.card{background:#fff;border:1px solid var(--line);border-radius:20px;margin:0 16px 14px;padding:16px 18px;
+  box-shadow:0 4px 14px rgba(23,58,43,.05);animation:cardIn .5s var(--ease) both}
+.card:nth-of-type(2){animation-delay:60ms}.card:nth-of-type(3){animation-delay:120ms}
+@keyframes cardIn{from{opacity:0;transform:translateY(16px)}}
+.row{display:flex;align-items:center;gap:12px}
+.note{margin:0 16px 14px;background:#e8f1fb;border:1px solid #cfe0f3;color:#1f4a75;border-radius:16px;
+  padding:12px 14px;font-size:14px;position:relative;z-index:2;margin-top:-52px}
+.note+.hero{margin-top:0}
+.link{color:#1f4a75;font-weight:700;text-decoration:underline;margin-inline-start:4px}
+
+/* الدرع الكبير — مفتاح الحبر + كرة التنفس */
+.hero{margin-top:-54px;text-align:center;padding:26px 18px 22px;position:relative;z-index:2}
+.power{width:150px;height:150px;border-radius:50%;position:relative;display:grid;place-items:center;
+  margin:0 auto 14px;background:var(--mint);color:var(--g2);
+  box-shadow:inset 0 0 0 3px var(--mint2),0 10px 26px rgba(23,58,43,.12)}
+.power svg{width:68px;height:68px;position:relative;z-index:2;stroke-width:1.7;transition:color .3s,transform .5s var(--spring)}
+.power .chk{stroke-dasharray:12;stroke-dashoffset:12;transition:stroke-dashoffset .35s var(--ease) .1s}
+.power .ink{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 50% 40%,#d9aa52,var(--gold));
+  clip-path:circle(0 at 50% 50%);transition:clip-path .6s var(--ease)}
+.power .ring{position:absolute;inset:0;border-radius:50%;border:2px solid var(--gold);opacity:0}
+.power.on{color:#fff}
+.power.on svg{transform:scale(1.06)}
+.power.on .chk{stroke-dashoffset:0;stroke-width:2.4}
+.power.on .ink{clip-path:circle(80px at 50% 50%)}
+.power.on .ring{animation:breath 3.2s ease-out infinite}
+.power.on .r2{animation-delay:1.6s}
+@keyframes breath{0%{transform:scale(1);opacity:.55}100%{transform:scale(1.45);opacity:0}}
+.power.busy{animation:wob .5s ease-in-out infinite alternate}
+@keyframes wob{to{transform:scale(.95)}}
+.hero h2{font-size:21px;font-weight:800}
+.flip{animation:flip .4s var(--spring)}
+@keyframes flip{from{opacity:0;transform:translateY(10px)}}
+
+/* الإحصاء — العدّاد الدوّار */
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 16px 14px}
+.stats .card{margin:0;text-align:center;padding:14px 10px}
+.odo{display:flex;justify-content:center;direction:ltr;font-size:30px;font-weight:800;color:var(--g1);height:44px;overflow:hidden;line-height:44px}
+.odo .d{display:inline-block;height:44px;overflow:hidden}
+.odo .col{display:flex;flex-direction:column;transition:transform .6s var(--spring)}
+.odo .col span{height:44px}
+
+/* زر التحديث — حلقة التنزيل */
+.dl{width:104px;height:46px;border-radius:99px;background:var(--gold);color:#fff;font-weight:700;position:relative;
+  display:grid;place-items:center;transition:width .4s var(--spring),background .3s,transform .13s var(--ret);flex:none}
+.dl .ringSvg,.dl .dlChk{position:absolute;inset:0;margin:auto;opacity:0}
+.dl .ringSvg{width:46px;height:46px;transform:rotate(-90deg)}
+.dl .ringSvg circle{stroke:#fff;stroke-width:3;stroke-dasharray:126;stroke-dashoffset:110;animation:none}
+.dl .dlChk{width:24px;height:24px;stroke-width:3;stroke-dasharray:22;stroke-dashoffset:22}
+.dl.run{width:46px}
+.dl.run .dlTxt{opacity:0}
+.dl.run .ringSvg{opacity:1;animation:spin .9s linear infinite}
+.dl.done{width:46px;background:var(--g2)}
+.dl.done .dlTxt{opacity:0}
+.dl.done .dlChk{opacity:1;stroke-dashoffset:0;transition:stroke-dashoffset .35s var(--ease) .1s}
+.dl.fail{animation:shake .4s}
+@keyframes spin{to{transform:rotate(270deg)}}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+
+/* القوائم */
+.list{list-style:none;margin:10px 0 0;padding:0}
+.list li{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line);
+  animation:liIn .45s var(--ease) both;animation-delay:calc(var(--n,0) * 45ms)}
+.list li:first-child{border-top:0}
+@keyframes liIn{from{opacity:0;transform:translateX(-14px)}}
+.dom{flex:1;min-width:0;direction:ltr;text-align:right;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.empty{color:var(--sub);font-size:14px;justify-content:center;border:0!important}
+.allow{background:var(--mint);color:var(--g2);font-weight:700;font-size:13px;border-radius:99px;padding:0 14px;
+  height:30px;overflow:hidden;flex:none;min-width:70px}
+.allow span{display:block;transition:transform .4s var(--spring)}
+.allow.ok{background:var(--g2);color:#fff}
+.allow.ok span{transform:translateY(-30px)}
+.allow i{font-style:normal;display:block;height:30px;line-height:30px}
+
+.apps img{width:38px;height:38px;border-radius:10px;flex:none}
+.apps .nm{flex:1;min-width:0;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.search{width:100%;margin-top:10px;font:inherit;font-size:15px;border:1px solid var(--line);border-radius:14px;
+  padding:10px 14px;background:var(--bg);color:var(--ink);outline:0;-webkit-user-select:text;user-select:text}
+.search:focus{border-color:var(--g2)}
+
+/* مفتاح الحبر الصغير */
+.sw{width:50px;height:30px;border-radius:99px;background:var(--mint2);position:relative;overflow:hidden;flex:none}
+.sw::before{content:"";position:absolute;inset:0;background:var(--g2);clip-path:circle(0 at 15px 50%);transition:clip-path .45s var(--ease)}
+.sw::after{content:"";position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;background:#fff;
+  box-shadow:0 2px 5px rgba(0,0,0,.15);transition:transform .5s var(--spring)}
+.sw.on::before{clip-path:circle(60px at 35px 50%)}
+.sw.on::after{transform:translateX(-20px)}
+
+/* الوسوم */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{background:var(--mint);border:1px solid var(--mint2);border-radius:99px;padding:5px 8px 5px 14px;font-size:13px;
+  direction:ltr;display:flex;align-items:center;gap:6px;animation:chipIn .4s var(--spring) both}
+.chip button{width:22px;height:22px;border-radius:50%;background:#fff;color:var(--sub);display:grid;place-items:center}
+.chip svg{width:12px;height:12px;stroke-width:3}
+.chip.out{transition:transform .25s,opacity .25s;transform:scale(.6);opacity:0}
+@keyframes chipIn{from{transform:scale(.6);opacity:0}}
+
+/* شريط التبويب */
+.tabs{position:fixed;bottom:0;left:0;right:0;display:flex;gap:8px;padding:8px 14px 10px;background:rgba(255,255,255,.96);
+  border-top:1px solid var(--line);z-index:9}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;color:var(--sub);
+  padding:6px 0;border-radius:14px;transition:background .3s,color .3s,transform .13s var(--ret)}
+.tab svg{width:24px;height:24px}
+.tab.on{background:var(--mint);color:var(--g2);font-weight:700}
+.tab.on svg{animation:pop .45s var(--spring)}
