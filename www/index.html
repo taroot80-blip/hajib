@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>حاجب</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<!-- الحماية -->
+<section class="view on" id="home">
+  <header class="head">
+    <div class="headRow"><h1>حاجب</h1><span class="pill" id="pill">متوقف</span></div>
+    <p>يحجب إعلانات التطبيقات والمتصفح ومتتبّعاتها</p>
+  </header>
+
+  <div class="note" id="pdns" hidden>
+    <b>«DNS الخاص» مفعّل في هاتفك</b>، وهو يتجاوز الحجب. أطفئه ليعمل حاجب.
+    <button class="link" id="pdnsGo">افتح الإعدادات</button>
+  </div>
+
+  <div class="card hero">
+    <button class="power" id="power" aria-pressed="false" aria-label="تشغيل الحماية">
+      <span class="ring r1"></span><span class="ring r2"></span>
+      <span class="ink"></span>
+      <svg viewBox="0 0 24 24"><path d="M12 3l7 2.6V11c0 4.6-3 8-7 9.4C8 19 5 15.6 5 11V5.6z"/><path class="chk" d="M8.8 11.8l2.2 2.2 4.4-4.6"/></svg>
+    </button>
+    <h2 id="status">الحماية متوقفة</h2>
+    <p class="sub" id="hint">اضغط الدرع لبدء الحجب</p>
+  </div>
+
+  <div class="stats">
+    <div class="card stat"><span class="sub">حُجب اليوم</span><b class="odo num" id="today">0</b></div>
+    <div class="card stat"><span class="sub">المجموع</span><b class="odo num" id="total">0</b></div>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <div class="grow"><h3>قوائم الحجب</h3><p class="sub" id="lists">—</p></div>
+      <button class="dl" id="dl" aria-label="تحديث القوائم">
+        <svg class="ringSvg" viewBox="0 0 46 46"><circle cx="23" cy="23" r="20"/></svg>
+        <span class="dlTxt">تحديث</span>
+        <svg class="dlChk" viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>آخر المحجوب</h3>
+    <p class="sub tiny">إن تعطّل تطبيق أو موقع، اسمح لنطاقه من هنا</p>
+    <ul class="list" id="recent"></ul>
+  </div>
+</section>
+
+<!-- الاستثناءات -->
+<section class="view" id="ex">
+  <header class="head slim"><div class="headRow"><h1>الاستثناءات</h1></div></header>
+
+  <div class="card">
+    <h3>نطاقات مسموحة</h3>
+    <div class="chips" id="chips"></div>
+  </div>
+
+  <div class="card">
+    <h3>تطبيقات خارج الحجب</h3>
+    <p class="sub tiny">التطبيق المختار يعمل بلا حجب (للبنوك أو ما يتعطل)</p>
+    <input class="search" id="q" placeholder="ابحث عن تطبيق" autocomplete="off">
+    <ul class="list apps" id="apps"><li class="sub">جارٍ التحميل…</li></ul>
+  </div>
+</section>
+
+<nav class="tabs">
+  <button class="tab on" data-v="home"><svg viewBox="0 0 24 24"><path d="M12 3l7 2.6V11c0 4.6-3 8-7 9.4C8 19 5 15.6 5 11V5.6z"/></svg>الحماية</button>
+  <button class="tab" data-v="ex"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/></svg>الاستثناءات</button>
+</nav>
+
+<script src="app.js"></script>
+</body>
+</html>
