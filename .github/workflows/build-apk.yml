@@ -2,9 +2,6 @@ name: Build APK
 on:
   schedule:
     - cron: "17 3 * * 0"
-  push:
-    branches: [main]
-    paths: ['www/**', 'android/**', 'tools/**', '.github/workflows/build-apk.yml']
   workflow_dispatch:
 permissions:
   contents: write
